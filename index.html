@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>📐 Rectangle Area dApp</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.6.0/dist/ethers.umd.min.js"></script>
+
+  <style>
+      body {
+          font-family: Arial, sans-serif;
+          background: #f2f2f2;
+          padding: 30px;
+      }
+      .container {
+          background: white;
+          padding: 25px;
+          border-radius: 10px;
+          width: 400px;
+          margin: auto;
+          box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+      }
+      button {
+          padding: 10px 15px;
+          border: none;
+          border-radius: 6px;
+          margin-top: 10px;
+          cursor: pointer;
+          background-color: #4a90e2;
+          color: white;
+          font-size: 16px;
+      }
+      input {
+          padding: 8px;
+          width: 90%;
+          margin-bottom: 10px;
+      }
+      h1 {
+          text-align: center;
+      }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>📐 Rectangle Area dApp</h1>
+
+  <button id="connectButton">🔗 Connect Wallet</button>
+  <hr>
+
+  <label>Width:</label>
+  <input id="widthInput" type="number" placeholder="Enter width..." />
+
+  <button id="setWidthButton">Set Width</button>
+
+  <br><br>
+
+  <label>Height:</label>
+  <input id="heightInput" type="number" placeholder="Enter height..." />
+
+  <button id="setHeightButton">Set Height</button>
+
+  <br><br>
+  <button id="areaButton">Calculate Area</button>
+
+  <h2 id="result"></h2>
+
+</div>
+
+
+<script>
+  // ---------------------------
+  // Contract details
+  // ---------------------------
+  const CONTRACT_ADDRESS = "0x8807b5993a7550af96618e4aa62852d285a0ce24bb3205c29ff46ce0fad1d62d";
+
+  const ABI = [
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "newHeight",
+				"type": "uint256"
+			}
+		],
+		"name": "HeightUpdated",
+		"type": "event"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "newHeight",
+				"type": "uint256"
+			}
+		],
+		"name": "updateHeight",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "newWidth",
+				"type": "uint256"
+			}
+		],
+		"name": "updateWidth",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "newWidth",
+				"type": "uint256"
+			}
+		],
+		"name": "WidthUpdated",
+		"type": "event"
+	},
+	{
+		"inputs": [],
+		"name": "calculateArea",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "areaValue",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "height",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "width",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
+]
+
+  let provider;
+  let signer;
+  let contract;
+
+  // ---------------------------
+  // Connect wallet
+  // ---------------------------
+  document.getElementById("connectButton").onclick = async () => {
+    if (!window.ethereum) {
+      alert("❌ MetaMask not found! Install it first.");
+      return;
+    }
+
+    await ethereum.request({ method: "eth_requestAccounts" });
+
+    provider = new ethers.BrowserProvider(window.ethereum);
+    signer = await provider.getSigner();
+    contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+
+    alert("✅ Wallet connected!");
+  };
+
+  // ---------------------------
+  // Set Width
+  // ---------------------------
+  document.getElementById("setWidthButton").onclick = async () => {
+    const w = document.getElementById("widthInput").value;
+
+    if (w <= 0) return alert("❗ Width must be > 0");
+
+    try {
+      const tx = await contract.setWidth(w);
+      await tx.wait();
+      alert("✅ Width updated!");
+    } catch (err) {
+      alert("Error: " + err);
+    }
+  };
+
+  // ---------------------------
+  // Set Height
+  // ---------------------------
+  document.getElementById("setHeightButton").onclick = async () => {
+    const h = document.getElementById("heightInput").value;
+
+    if (h <= 0) return alert("❗ Height must be > 0");
+
+    try {
+      const tx = await contract.setHeight(h);
+      await tx.wait();
+      alert("✅ Height updated!");
+    } catch (err) {
+      alert("Error: " + err);
+    }
+  };
+
+  // ---------------------------
+  // Calculate Area
+  // ---------------------------
+  document.getElementById("areaButton").onclick = async () => {
+    try {
+      const areaValue = await contract.area();
+      document.getElementById("result").innerText =
+        "📏 Rectangle Area = " + areaValue.toString();
+    } catch (err) {
+      alert("Error: " + err);
+    }
+  };
+
+</script>
+
+</body>
+</html>
